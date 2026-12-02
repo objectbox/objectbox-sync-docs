@@ -103,21 +103,20 @@ class Person {
 {% endtab %}
 
 {% tab title="Python" %}
-{% hint style="info" %}
-Python has no external names yet; the entity (class) name is the collection name.
-{% endhint %}
-
-Python stores property names in camelCase, e.g. `last_name` as `lastName`.
-To use the names as written in Python in MongoDB instead (e.g. `last_name`), store them like this:
-
 ```python
 @SyncEntity()
-@Entity(python_names=True)
+@Entity(external_name="person_collection")
 class Person:
     id = Id
+    # No external name needed if "name" is used in MongoDB as well
     name = String
-    last_name = String  # "last_name" in ObjectBox and MongoDB
+
+    last_name = String(external_name="last_name")  # "lastName" in ObjectBox
 ```
+
+Python stores property names in camelCase, e.g. `last_name` as `lastName`.
+Alternatively, to use the names as written in Python in both ObjectBox and MongoDB (e.g. `last_name`),
+use `@Entity(python_names=True)` instead of external names for properties.
 {% endtab %}
 
 {% tab title="C/C++ (using Generator)" %}
@@ -207,7 +206,12 @@ Available external types for IDs: `mongoId` (default), `uuid` (UUIDv7), `uuidStr
 {% endtab %}
 
 {% tab title="Python" %}
-External types are not available in Python yet.
+```python
+id = Id(external_type=ExternalPropertyType.UUID)
+```
+
+Available external types for IDs: `MONGO_ID` (default), `UUID` (UUIDv7), `UUID_STRING` (UUIDv7 stored as string),
+`UUID_V4`, `UUID_V4_STRING`.
 {% endtab %}
 {% tab title=".fbs (C, C++, JS)" %}
 FlatBuffers schema file (in combination with ObjectBox Generator):
@@ -332,7 +336,9 @@ String decimalString;
 {% endtab %}
 
 {% tab title="Python" %}
-External types are not available in Python yet.
+```python
+decimal_string = String(external_type=ExternalPropertyType.DECIMAL128)
+```
 {% endtab %}
 {% tab title=".fbs (C, C++, JS)" %}
 FlatBuffers schema file (in combination with ObjectBox Generator):
@@ -391,6 +397,7 @@ The following table shows the current support for the two variants per programmi
 | Kotlin               |  ✅   |      ✅      |
 | Swift                |      |      ✅      |
 | Dart/Flutter         |      |      ✅      |
+| Python               |  ✅   |      ✅      |
 | C and C++            |      |      ✅      |
 
 ### Flex Properties Mapping
@@ -450,7 +457,9 @@ String? myNestedDocumentJson;
 {% endtab %}
 
 {% tab title="Python" %}
-External types are not available in Python yet.
+```python
+my_nested_document_json = String(external_type=ExternalPropertyType.JSON_TO_NATIVE)
+```
 {% endtab %}
 
 {% tab title="Swift" %}
