@@ -28,6 +28,32 @@ This allows data to move across devices even if not every device is directly con
 
 Mesh Sync starts and stops together with the `SyncClient` and can coexist with regular Sync Server synchronization.
 
+## Mesh Sync and the Sync Server
+
+A device that is part of a mesh and also connected to a Sync Server bridges the two.
+It passes data in both directions:
+
+* Changes made by mesh peers without a server connection are sent to the Sync Server.
+* Changes arriving from the Sync Server are forwarded into the mesh;
+  e.g., changes from other Sync clients or from MongoDB (via the MongoDB Sync Connector).
+  Thus, peers without a server connection receive them from the connected device.
+
+Not all data from the Sync Server is forwarded into the mesh:
+
+* New changes are forwarded while the device is connected to the Sync Server.
+* If the device was disconnected and catches up, and the Sync Server uses [sync filters](sync-server/sync-filters.md),
+  only changes that the Sync Server received within the last hour are forwarded into the mesh.
+  The device itself still receives all changes it missed.
+* The data of a full sync or a resync is not forwarded into the mesh.
+  With sync filters, this includes the initial sync of a new device.
+
+Peers receive data that was not forwarded once they connect to the Sync Server themselves.
+
+{% hint style="info" %}
+Forwarding server changes into the mesh with sync filters requires Sync Server version 2026-12-07 or later.
+The Sync clients do not need an update for this.
+{% endhint %}
+
 ## Code: Initializing Mesh Sync
 
 These minimal examples create the normal `SyncClient`, attach a mesh configuration and start syncing.
