@@ -7,6 +7,22 @@ description: Recent Sync Server releases
 Docker images use versions in the format "YYYY-MM-DD".
 Pull the latest image using `docker pull objectboxio/sync-server-trial`.
 
+2026-12-07: Mesh Sync with sync filters
+---------------------------------------
+ObjectBox version: 6.0.0-rc2-2026-12-07
+
+* Mesh Sync: fixed forwarding changes from the server into the mesh if the server uses sync filters.
+* Mesh Sync: with sync filters, a mesh peer catching up after being offline also forwards changes into the mesh
+  that the server received within the last hour.
+* Sync filters: fixed the "up to date" state sent to clients.
+* JSON models: accept the HNSW (vector index) parameters added for 6.0, e.g. quantization.
+  Uploading such a model (schema) was rejected before.
+* Vector properties (HNSW index): improved caching across transactions, e.g. for faster indexing of synced vectors
+* MongoDB full sync: fixed occasional delays of up to 20 seconds when starting to export a collection
+* MongoDB driver and other dependencies updated
+
+Upgrade notes: no special actions required. The Mesh Sync fixes are server-side only; clients do not need an update.
+
 2026-10-17: MongoDB field-based updates
 ---------------------------------------
 ObjectBox version: 6.0.0-beta-2026-10-17
