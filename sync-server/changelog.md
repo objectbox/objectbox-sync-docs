@@ -7,6 +7,22 @@ description: Recent Sync Server releases
 Docker images use versions in the format "YYYY-MM-DD".
 Pull the latest image using `docker pull objectboxio/sync-server-trial`.
 
+2026-12-16: MongoDB change stream hotfix
+----------------------------------------
+ObjectBox version: 6.0.0-rc2-2026-12-16
+
+* MongoDB Connector: hotfix for a MongoDB Atlas change affecting the change stream from MongoDB,
+  seen in MongoDB Atlas since around December 11th/15th, 2026.
+  This fixes redundant "echo changes":
+  each change synced to MongoDB was applied to ObjectBox again and sent to all Sync clients,
+  and it could overwrite a more recent change.
+* MongoDB Connector: improved change tracking resulting in quicker "catch up" when restarting
+
+Upgrade notes: no special actions required.
+
+Downgrading is not recommended: older versions do not recognize the changes written to MongoDB by this version,
+so the most recent ones may be applied to ObjectBox again after a downgrade.
+
 2026-12-07: Mesh Sync with sync filters
 ---------------------------------------
 ObjectBox version: 6.0.0-rc2-2026-12-07
