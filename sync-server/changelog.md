@@ -7,6 +7,48 @@ description: Recent Sync Server releases
 Docker images use versions in the format "YYYY-MM-DD".
 Pull the latest image using `docker pull objectboxio/sync-server-trial`.
 
+2026-12-20: MongoDB Connector, cluster and Admin fixes
+------------------------------------------------------
+ObjectBox version: 6.0.0-rc2-2026-12-20
+
+* MongoDB Connector: fixed syncing to MongoDB being temporary stuck after the Sync Server was killed
+  (e.g. `docker rm -f`) while it was writing to MongoDB.
+  Note: Atlas Free and Flex clusters do not support the underlying MongoDB command used for it (`killSessions`).
+* MongoDB Connector: with strict conversions, a value that could not be converted stopped the MongoDB Connector.
+  Now the change is reported as an error and skipped, like other failing changes.
+* MongoDB Connector: values of properties with the external types MongoId, MongoBinary, MongoTimestamp and JavaScript
+  were synced from MongoDB, but each value logged "Ignoring BSON element: Unsupported external property type".
+  With strict conversions, such changes failed.
+* MongoDB Connector: fixed flex properties with values of types without a mapping yet: now synced as null.
+* Schema updates: if the model has a to-one relation (a relation property), the previous schema version was always
+  disabled for clients, also if the new model is compatible. Clients still using the previous model were thus
+  rejected at login until that schema version was enabled again in the Admin.
+* Schema updates: if a model update added a property along with its index, values that objects already had for
+  that property were not indexed, so queries using the index did not find them (e.g. objects synced from clients
+  using the newer model). Note: this applies to model updates from this version on; it does not repair existing indexes.
+* Prometheus metrics: new `obx_txs_skipped` and `obx_skip_tx_sent` for TXs that sync filters skipped for clients
+  (each with the types `historic` and `new`).
+* Prometheus metrics: `obx_login_successes` and the specific login failures of `obx_client_failures`
+  (`login_user_bad_credentials`, `login_auth_unavailable`, `login_user_no_permission`) were always 0.
+* Admin: on the log events page, paging to newer events works again (it always said that there are no newer events).
+* Admin: the "Client Schemas" tab does not list a client login for each server start anymore.
+* Cluster info (Admin): the number of messages received from a peer showed the number of sent messages.
+
+Upgrade notes: no special actions required.
+
+2026-12-17: MongoDB change stream reset
+---------------------------------------
+ObjectBox version: 6.0.0-rc2-2026-12-17
+
+* MongoDB Connector: if the change stream position is not in MongoDB's oplog anymore
+  (e.g. the Sync Server was offline for too long), this is now reported on Admin's MongoDB Connector page.
+  The new action "Reset change stream" is an alternative to a full sync if MongoDB is not the leading system.
+  Note: when resetting, any changes from MongoDB missed in between are skipped(!), i.e. never synced to ObjectBox.
+* Admin: added Sync stats charts for queue lengths and tasks to give insights into internal processing.
+* Admin: the MongoDB Connector page shows the last error in full (it was cut off after one line).
+
+Upgrade notes: no special actions required.
+
 2026-12-16: MongoDB change stream hotfix
 ----------------------------------------
 ObjectBox version: 6.0.0-rc2-2026-12-16
